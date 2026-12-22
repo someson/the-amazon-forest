@@ -1,0 +1,50 @@
+version: 2
+updates:
+  # Terraform providers and the modules in infra/
+  - package-ecosystem: terraform
+    directory: /infra
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # GitHub Actions — the workflow pins its actions by SHA, so Dependabot
+  # updates the digests rather than the tags.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Python dependencies of the API
+  - package-ecosystem: pip
+    directory: /app
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Frontend dependencies
+  - package-ecosystem: npm
+    directory: /app/frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Go modules of the custom Caddy build
+  - package-ecosystem: gomod
+    directory: /caddy
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Docker images — the base images are pinned by digest, Dependabot keeps the
+  # digests current and the security fixes flowing in.
+  - package-ecosystem: docker
+    directory: /app
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directory: /caddy
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

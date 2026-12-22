@@ -1,0 +1,67 @@
+# Local development stack.
+#
+#   cp app/.env-sample app/.env && cp app/.env.db-sample app/.env.db
+#   docker compose up -d --build
+#   docker compose exec -T api python create_user.py alice <<< 'a-long-password'
+# Then open http://localhost:8000/ (web UI) or http://localhost:8000/docs
+#
+# This is the development stack only. The deployed environment in AWS runs the
+# same image on EC2, with the database in RDS and the secrets in Secrets
+# Manager. The Prometheus/Grafana stack of the Azure project is not part of it:
+# in AWS the metrics and the logs go to CloudWatch.
+name: learningsteps
+
+services:
+  api:
+    build: ./app
+    image: learningsteps-api:local
+    # App settings only; the admin credentials in .env.db never reach it.
+    env_file: [./app/.env]
+    ports:
+      # Bound to loopback: reachable from this machine's browser only, not
+      # from the rest of the LAN.
+      - "127.0.0.1:8000:8000"
+      # Prometheus metrics (app/api/metrics.py), loopback only.
+      - "127.0.0.1:9000:9000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  # Creates the application role, applies database_setup.sql as the admin and
+  # grants row access only. Idempotent.
+  migrate:
+    build: ./app
+    image: learningsteps-api:local
+    command: ["migrate.py"]
+    env_file: [./app/.env.db, ./app/.env]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: "no"
+
+  postgres:
+    # Same major version as the RDS instance (var.postgres_version).
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    env_file: [./app/.env.db]
+    # No published port: only the api service reaches it, over the compose
+    # network. Uncomment to connect a local SQL client.
+    # ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:

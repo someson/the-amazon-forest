@@ -1,0 +1,13 @@
+# Local values for this account. Git-ignored — see .gitignore.
+#
+# This file is the reason the e-mail address is not a default in
+# infra/variables.tf: the repository is public, and a default value would
+# publish the address of everyone who clones it.
+#
+#   student_email  the address that receives the budget and anomaly
+#                  notifications
+#   owner          the prefix of every resource name and the value of the
+#                  Owner tag, which the budget filters on
+
+student_email = "you@example.com"
+owner         = "your-name"

@@ -1,0 +1,54 @@
+# Working material of this project — never committed.
+/docs/*
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+tfplan
+
+# backend.hcl names the state bucket, whose name is globally unique.
+infra/backend.hcl
+
+# Variables that hold values for this account only.
+/infra/terraform.tfvars
+*.auto.tfvars
+
+# Application configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.db-sample
+*.pem
+*.key
+!.ssh-key-*.pub
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

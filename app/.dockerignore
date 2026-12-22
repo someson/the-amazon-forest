@@ -1,0 +1,17 @@
+# Build context is app/; only api/ is copied. Everything else stays out so it
+# cannot leak into a layer by accident.
+.env
+.env-*
+.env.*
+venv/
+**/__pycache__/
+**/*.py[cod]
+test_api.py
+requirements-dev.txt
+start.sh
+README.md
+Dockerfile
+.dockerignore
+# Web UI: dependencies are installed and the bundle is built inside the image.
+frontend/node_modules/
+api/static/

@@ -1,0 +1,17 @@
+# Copy to backend.hcl, adjust the bucket name to the one
+# scripts/bootstrap-state.sh printed, then:
+#
+#   terraform -chdir=infra init -backend-config=backend.hcl
+#
+# backend.hcl is git-ignored: it names a bucket whose name is globally unique,
+# so it identifies the account and belongs to nobody else. The same is true of
+# the account id in it — that is why the placeholder below is generic.
+
+bucket = "ls-<owner>-tfstate-<account-id>"
+key    = "learningsteps/dev.tfstate"
+region = "eu-central-1"
+
+encrypt = true
+
+# Terraform 1.10 and newer lock the state with S3's native conditional writes.
+use_lockfile = true

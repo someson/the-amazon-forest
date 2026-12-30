@@ -20,7 +20,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # --- Build stage: dependencies into an isolated venv ------------------------
-FROM cgr.dev/chainguard/python:latest-dev@sha256:d810424026be55b9c07a3fa366a0910c3c2d27a90e8c81b4cd1f64c80b8d037d AS builder
+FROM cgr.dev/chainguard/python:latest-dev@sha256:a39dc6173d8f219078896da3de7c3caa428688c378a97962e5b9d0b93e659431 AS builder
 
 ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
@@ -36,7 +36,7 @@ RUN pip install -r /tmp/requirements.txt \
  && pip uninstall -y pip
 
 # --- Runtime stage ----------------------------------------------------------
-FROM cgr.dev/chainguard/python:latest@sha256:e4f5806c31dcca9ad007ed4a938c2631db164e0e8947a20e086607ca772c668f
+FROM cgr.dev/chainguard/python:latest@sha256:07604424bf6426df2ad2f71f054ffa896a2a3a5a030a90cbcb6e79d1ae787b86
 
 # HOME must point at a directory that exists and is readable. asyncpg probes
 # ~/.postgresql/postgresql.key on every connect; if HOME is unreadable the
